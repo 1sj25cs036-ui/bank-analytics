@@ -3,114 +3,34 @@ import pandas as pd
 import plotly.express as px
 from sklearn.ensemble import IsolationForest
 import streamlit.components.v1 as components
+from datetime import datetime
 
-PALETTE = ["#22d3ee", "#a855f7", "#f472b6", "#facc15", "#34d399", "#fb7185"]
-
-st.set_page_config(page_title="Bank Customer Analytics", layout="wide")
+st.set_page_config(page_title="Bank Analytics", layout="wide")
 
 st.markdown("""
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Inter:wght@400;600&family=Space+Mono&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
-.stApp {
-    background: linear-gradient(160deg, #1a0b2e 0%, #2d0a3e 40%, #0a1f2e 100%);
-}
-.hero {
-    background: linear-gradient(90deg, #06b6d4, #a855f7, #ec4899, #f59e0b);
-    background-size: 300% 300%;
-    animation: gradientShift 8s ease infinite, fadeSpin 1.2s ease-out;
-    padding: 34px;
-    border-radius: 22px;
-    text-align: center;
-    box-shadow: 0 0 40px rgba(168, 85, 247, 0.5);
-    margin-bottom: 28px;
-}
-.hero h1 {
-    font-family: 'Orbitron', sans-serif;
-    font-size: 3em;
-    color: #ffffff;
-    margin: 0;
-    letter-spacing: 2px;
-}
-.hero p {
-    font-family: 'Inter', sans-serif;
-    color: #f1f5f9;
-    font-size: 1.15em;
-    margin: 10px 0 0 0;
-}
-.block-head {
-    font-family: 'Orbitron', sans-serif;
-    font-size: 2.2em;
-    margin: 30px 0 10px 0;
-}
-.head-breakdown { color: #22d3ee; }
-.head-churn { color: #facc15; }
-.head-unusual { color: #fb7185; }
-.chart-card {
-    border-radius: 20px;
-    padding: 14px;
-    margin-bottom: 22px;
-    background: rgba(255,255,255,0.04);
-    border: 1px solid rgba(34, 211, 238, 0.35);
-    box-shadow: 0 0 30px rgba(34, 211, 238, 0.15);
-    opacity: 0;
-}
-.chart-card.visible { opacity: 1; }
-.card-spin.visible { animation: spinIn 1.1s ease-out; }
-.card-flip.visible { animation: flipIn 1.1s ease-out; }
-.card-bounce.visible { animation: bounceIn 1.1s ease-out; }
-.card-slide.visible { animation: slideUp 1.1s ease-out; }
-.card-zoom.visible { animation: zoomIn 1.1s ease-out; }
+.stApp { background: linear-gradient(160deg, #0b1d3a 0%, #0f2747 50%, #0a3d4f 100%); }
+[data-testid="stSidebar"] { background: #071427; border-right: 1px solid rgba(34,211,238,0.25); }
+h1, h2, h3 { font-family: 'Orbitron', sans-serif !important; color: #f1f5f9 !important; }
+.hero { background: linear-gradient(90deg, #06b6d4, #3b82f6, #22d3ee); padding: 26px; border-radius: 20px; text-align: center; box-shadow: 0 0 40px rgba(34,211,238,0.35); margin-bottom: 8px; }
+.hero h1 { color: #ffffff !important; margin: 0; font-size: 2.6em; letter-spacing: 2px; }
+.hero p { font-family: 'Inter', sans-serif; color: #e0f2fe; margin: 8px 0 0 0; }
+.stamp { font-family: 'Inter', sans-serif; color: #94a3b8; font-size: 0.9em; text-align: center; margin-bottom: 18px; }
+.section-title { font-family: 'Orbitron', sans-serif; color: #22d3ee; font-size: 1.6em; margin: 28px 0 10px 0; }
 .reveal { opacity: 0; }
-.reveal.visible { opacity: 1; }
-.head-breakdown.visible { animation: slideLeft 1s ease-out; }
-.head-churn.visible { animation: slideRight 1s ease-out; }
-.head-unusual.visible { animation: zoomIn 1s ease-out; }
-.table-wrap {
-    border-radius: 18px;
-    padding: 4px;
-    background: linear-gradient(135deg, #22d3ee, #a855f7, #f472b6);
-    box-shadow: 0 0 35px rgba(168, 85, 247, 0.45);
-    opacity: 0;
-}
-.table-wrap.visible { opacity: 1; animation: flipIn 1s ease-out; }
-@keyframes gradientShift {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
-}
-@keyframes fadeSpin {
-    from { opacity: 0; transform: rotateX(-90deg); }
-    to { opacity: 1; transform: rotateX(0deg); }
-}
-@keyframes spinIn {
-    from { opacity: 0; transform: rotate(-360deg) scale(0.5); }
-    to { opacity: 1; transform: rotate(0deg) scale(1); }
-}
-@keyframes flipIn {
-    from { opacity: 0; transform: perspective(800px) rotateY(90deg); }
-    to { opacity: 1; transform: perspective(800px) rotateY(0deg); }
-}
-@keyframes bounceIn {
-    0% { opacity: 0; transform: translateY(-80px); }
-    60% { opacity: 1; transform: translateY(15px); }
-    100% { transform: translateY(0); }
-}
-@keyframes slideUp {
-    from { opacity: 0; transform: translateY(60px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-@keyframes slideLeft {
-    from { opacity: 0; transform: translateX(120px); }
-    to { opacity: 1; transform: translateX(0); }
-}
-@keyframes slideRight {
-    from { opacity: 0; transform: translateX(-120px); }
-    to { opacity: 1; transform: translateX(0); }
-}
-@keyframes zoomIn {
-    from { opacity: 0; transform: scale(0.3); }
-    to { opacity: 1; transform: scale(1); }
-}
+.reveal.visible { opacity: 1; animation: slideUp 0.9s ease-out; }
+.metric-card { border-radius: 16px; padding: 16px; background: rgba(255,255,255,0.05); border: 1px solid rgba(34,211,238,0.35); box-shadow: 0 0 25px rgba(34,211,238,0.12); }
+.metric-card .label { color: #94a3b8; font-size: 0.9em; }
+.metric-card .value { color: #ffffff; font-size: 2em; font-weight: 700; font-family: 'Inter', sans-serif; }
+.metric-card .note { color: #cbd5e1; font-size: 0.85em; margin-top: 6px; }
+.chart-block { border-radius: 18px; padding: 14px; margin-bottom: 6px; background: rgba(255,255,255,0.03); border: 1px solid rgba(34,211,238,0.25); animation: fadeIn 1.2s ease-out; }
+.chart-note { font-family: 'Inter', sans-serif; color: #94a3b8; font-size: 0.9em; margin: 0 0 24px 6px; }
+.table-head { font-family: 'Inter', sans-serif; color: #e0f2fe; background: rgba(34,211,238,0.08); border-left: 4px solid #22d3ee; padding: 10px 14px; border-radius: 10px; margin-bottom: 10px; }
+.empty { border-radius: 14px; padding: 18px; background: rgba(250,204,21,0.08); border: 1px dashed rgba(250,204,21,0.6); color: #fde68a; }
+.onboard { border-radius: 14px; padding: 16px; background: rgba(34,211,238,0.08); border: 1px solid rgba(34,211,238,0.35); color: #e0f2fe; }
+@keyframes slideUp { from { opacity: 0; transform: translateY(50px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeIn { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: scale(1); } }
 </style>
 <div class="hero">
     <h1>Bank Customer Analytics</h1>
@@ -118,83 +38,80 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-df = pd.read_csv("train.csv")
-st.write("Rows loaded:", len(df))
-st.dataframe(df.head(20))
+@st.cache_data
+def load_data():
+    return pd.read_csv("train.csv")
 
-LAYOUT = dict(
-    paper_bgcolor="rgba(0,0,0,0)",
-    plot_bgcolor="rgba(0,0,0,0)",
-    font=dict(family="Space Mono, monospace", color="#f8fafc", size=18),
-    transition=dict(duration=900, easing="cubic-in-out"),
-)
+df = load_data()
+PALETTE = ["#22d3ee", "#3b82f6", "#a855f7", "#f472b6", "#facc15", "#34d399"]
 
-st.markdown('<div class="block-head head-breakdown reveal">Customer Breakdown</div>', unsafe_allow_html=True)
+st.markdown(f'<div class="stamp">Data loaded at {datetime.now().strftime("%d %b %Y, %H:%M")}</div>', unsafe_allow_html=True)
 
-country_counts = df["country"].value_counts().reset_index()
-country_counts.columns = ["country", "count"]
-fig1 = px.pie(country_counts, names="country", values="count", color="country", color_discrete_sequence=PALETTE, height=460, hole=0.45)
-fig1.update_traces(textfont_size=20, pull=[0.06, 0, 0])
-fig1.update_layout(**LAYOUT)
-st.markdown('<div class="chart-card card-spin reveal">', unsafe_allow_html=True)
-st.plotly_chart(fig1, use_container_width=True)
-st.markdown('</div>', unsafe_allow_html=True)
+st.sidebar.markdown("## Bank Analytics")
+st.sidebar.page_link("app.py", label="Dashboard", icon="📊")
+st.sidebar.page_link("pages/2_Insights.py", label="Insights", icon="🔍")
+st.sidebar.markdown("---")
+st.sidebar.markdown("### Search and filters")
+search_id = st.sidebar.text_input("Customer ID")
+countries = st.sidebar.multiselect("Country", sorted(df["country"].dropna().unique()), default=sorted(df["country"].dropna().unique()))
 
-fig2 = px.histogram(df, x="credit_score", nbins=30, color_discrete_sequence=[PALETTE[0]], height=460)
-fig2.update_traces(marker_line_width=3, marker_line_color="#05030f", marker_color=PALETTE[0])
-fig2.update_layout(bargap=0.25, **LAYOUT)
-fig2.update_xaxes(title_font_size=22, tickfont_size=18)
-fig2.update_yaxes(title_font_size=22, tickfont_size=18)
-st.markdown('<div class="chart-card card-flip reveal">', unsafe_allow_html=True)
-st.plotly_chart(fig2, use_container_width=True)
-st.markdown('</div>', unsafe_allow_html=True)
+filtered = df[df["country"].isin(countries)]
+filter_note = f"Filter applied: {len(countries)} countries selected, {len(filtered):,} customers in view."
 
-fig3 = px.histogram(df, x="acc_balance", nbins=30, color_discrete_sequence=[PALETTE[1]], height=460)
-fig3.update_traces(marker_line_width=3, marker_line_color="#05030f", marker_color=PALETTE[1])
-fig3.update_layout(bargap=0.25, **LAYOUT)
-fig3.update_xaxes(title_font_size=22, tickfont_size=18)
-fig3.update_yaxes(title_font_size=22, tickfont_size=18)
-st.markdown('<div class="chart-card card-bounce reveal">', unsafe_allow_html=True)
-st.plotly_chart(fig3, use_container_width=True)
-st.markdown('</div>', unsafe_allow_html=True)
+st.markdown('<div class="onboard">New here? Search a customer ID in the sidebar, or scroll down to see the charts and flagged customers.</div>', unsafe_allow_html=True)
 
-fig4 = px.histogram(df, x="estimated_salary", nbins=30, color_discrete_sequence=[PALETTE[2]], height=460)
-fig4.update_traces(marker_line_width=3, marker_line_color="#05030f", marker_color=PALETTE[2])
-fig4.update_layout(bargap=0.25, **LAYOUT)
-fig4.update_xaxes(title_font_size=22, tickfont_size=18)
-fig4.update_yaxes(title_font_size=22, tickfont_size=18)
-st.markdown('<div class="chart-card card-slide reveal">', unsafe_allow_html=True)
-st.plotly_chart(fig4, use_container_width=True)
-st.markdown('</div>', unsafe_allow_html=True)
+st.markdown('<div class="section-title reveal">Key numbers</div>', unsafe_allow_html=True)
+c1, c2, c3, c4 = st.columns(4)
+c1.markdown(f'<div class="metric-card reveal"><div class="label">Total customers</div><div class="value">{len(df):,}</div></div>', unsafe_allow_html=True)
+c2.markdown(f'<div class="metric-card reveal"><div class="label">Churn rate</div><div class="value">{df["exit_status"].mean() * 100:.1f}%</div></div>', unsafe_allow_html=True)
+c3.markdown(f'<div class="metric-card reveal"><div class="label">Missing country</div><div class="value">{df["country"].isna().sum():,}</div><div class="note">Left out of country charts, since no country is recorded.</div></div>', unsafe_allow_html=True)
+c4.markdown(f'<div class="metric-card reveal"><div class="label">Missing balance</div><div class="value">{df["acc_balance"].isna().sum():,}</div><div class="note">Shown as 0 in the balance charts, so review these records.</div></div>', unsafe_allow_html=True)
 
-st.markdown('<div class="block-head head-churn reveal">Churn by Country</div>', unsafe_allow_html=True)
-churn_by_country = df.groupby("country")["exit_status"].mean().reset_index()
-churn_by_country["churn_rate"] = churn_by_country["exit_status"] * 100
-fig5 = px.bar(churn_by_country, x="country", y="churn_rate", color="country", color_discrete_sequence=PALETTE, height=460)
-fig5.update_layout(**LAYOUT, showlegend=False)
-st.markdown('<div class="chart-card card-zoom reveal">', unsafe_allow_html=True)
-st.plotly_chart(fig5, use_container_width=True)
-st.markdown('</div>', unsafe_allow_html=True)
+if search_id:
+    st.markdown('<div class="section-title reveal">Customer search</div>', unsafe_allow_html=True)
+    result = filtered[filtered["customer_id"].astype(str) == search_id.strip()]
+    if result.empty:
+        st.markdown('<div class="empty">No customer matches that ID in the selected countries. Check the ID or widen the country filter.</div>', unsafe_allow_html=True)
+    else:
+        st.dataframe(result, use_container_width=True, hide_index=True)
 
-st.markdown('<div class="block-head head-unusual reveal">Unusual Customers</div>', unsafe_allow_html=True)
-features = df[["acc_balance", "estimated_salary", "age"]]
-model = IsolationForest(contamination=0.01, random_state=42)
-df["anomaly"] = model.fit_predict(features)
-anomalies = df[df["anomaly"] == -1]
-st.write("Flagged customers:", len(anomalies))
-st.markdown('<div class="table-wrap reveal">', unsafe_allow_html=True)
-st.dataframe(anomalies[["customer_id", "country", "acc_balance", "estimated_salary", "age"]])
-st.markdown('</div>', unsafe_allow_html=True)
-csv = anomalies.to_csv(index=False).encode("utf-8")
-st.download_button("Download flagged customers", csv, "flagged_customers.csv", "text/csv")
+st.markdown('<div class="section-title reveal">Customer breakdown by country</div>', unsafe_allow_html=True)
+if filtered.empty:
+    st.markdown('<div class="empty">No countries selected. Choose at least one country in the sidebar.</div>', unsafe_allow_html=True)
+else:
+    cc = filtered["country"].value_counts().reset_index()
+    cc.columns = ["country", "count"]
+    cc["label"] = cc["country"] + " (" + cc["count"].map("{:,}".format) + ")"
+    fig = px.pie(cc, names="label", values="count", color_discrete_sequence=PALETTE, hole=0.5, height=440)
+    fig.update_traces(textinfo="percent+label", textfont_size=16)
+    fig.update_layout(paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", font=dict(color="#f1f5f9", size=16), showlegend=False)
+    st.markdown('<div class="chart-block reveal">', unsafe_allow_html=True)
+    st.plotly_chart(fig, use_container_width=True)
+    st.markdown('</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="chart-note">{filter_note}</div>', unsafe_allow_html=True)
+
+st.markdown('<div class="section-title reveal">Unusual customers</div>', unsafe_allow_html=True)
+features = df[["acc_balance", "estimated_salary", "age"]].fillna(0)
+flags = IsolationForest(contamination=0.01, random_state=42).fit_predict(features)
+anomalies = df[flags == -1]
+anomalies = anomalies[anomalies["country"].isin(countries)]
+sort_by = st.selectbox("Sort flagged customers by", ["acc_balance", "estimated_salary", "age"], index=0)
+anomalies = anomalies.sort_values(sort_by, ascending=False)
+st.markdown(f'<div class="table-head reveal">Flagged customers in view: {len(anomalies):,}, sorted by {sort_by} (highest first)</div>', unsafe_allow_html=True)
+if anomalies.empty:
+    st.markdown('<div class="empty">No flagged customers in the selected countries.</div>', unsafe_allow_html=True)
+else:
+    st.dataframe(anomalies[["customer_id", "country", "acc_balance", "estimated_salary", "age"]], use_container_width=True, hide_index=True)
+    st.download_button("Download flagged customers", anomalies.to_csv(index=False).encode("utf-8"), "flagged_customers.csv", "text/csv")
+
+st.download_button("Download full filtered customer list", filtered.to_csv(index=False).encode("utf-8"), "filtered_customers.csv", "text/csv")
 
 components.html("""
 <script>
 const doc = window.parent.document;
 function reveal() {
-  const items = doc.querySelectorAll('.reveal');
   const trigger = window.parent.innerHeight * 0.9;
-  items.forEach(el => {
+  doc.querySelectorAll('.reveal').forEach(el => {
     if (el.getBoundingClientRect().top < trigger) el.classList.add('visible');
   });
 }
